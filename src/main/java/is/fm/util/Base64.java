@@ -1,7 +1,6 @@
 package is.fm.util;
 
 import javax.annotation.concurrent.Immutable;
-import java.nio.charset.StandardCharsets;
 
 @Immutable
 public final class Base64 implements Encoder {
@@ -44,7 +43,7 @@ public final class Base64 implements Encoder {
     }
 
     public String encode(byte[] base64) {
-        return new String(delegateEncoder.encode(base64), StandardCharsets.ISO_8859_1);
+        return delegateEncoder.encodeToString(base64);
     }
 
     public byte[] decode(String base64) {
