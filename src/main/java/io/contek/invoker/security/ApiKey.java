@@ -16,7 +16,7 @@ public final class ApiKey {
   private ApiKey(String id, String secret, Map<String, String> properties) {
     this.id = id;
     this.secret = secret;
-    this.properties = Collections.unmodifiableMap(properties);
+    this.properties = properties.isEmpty() ? Map.of() : Collections.unmodifiableMap(properties);
   }
 
   public static Builder newBuilder() {
@@ -40,7 +40,7 @@ public final class ApiKey {
 
     private String id;
     private String secret;
-    private Map<String, String> properties = new HashMap<>();
+    private Map<String, String> properties;
 
     public Builder setId(String id) {
       this.id = id;
@@ -58,6 +58,9 @@ public final class ApiKey {
     }
 
     public Builder addProperty(String key, String value) {
+      if (properties == null) {
+        properties = new HashMap<>();
+      }
       properties.put(key, value);
       return this;
     }
@@ -69,7 +72,7 @@ public final class ApiKey {
       if (secret == null) {
         throw new IllegalArgumentException("No API-Key secret specified");
       }
-      return new ApiKey(id, secret, properties);
+      return new ApiKey(id, secret, properties == null ? Map.of() : properties);
     }
 
     private Builder() {}
