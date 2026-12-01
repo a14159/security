@@ -11,6 +11,7 @@ public final class Base16 implements Encoder {
 
     private static final HexFormat HEX_UPPER = HexFormat.of().withUpperCase();
     private static final HexFormat HEX_LOWER = HexFormat.of();
+    private static final Base16 LOWER = new Base16(true);
 
     private final HexFormat hexFormat;
 
@@ -20,7 +21,7 @@ public final class Base16 implements Encoder {
 
     @Override
     public Encoder lowerCase() {
-        return hexFormat == HEX_LOWER ? this : new Base16(true);
+        return hexFormat == HEX_LOWER ? this : LOWER;
     }
 
     @Override
