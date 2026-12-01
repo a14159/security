@@ -1,0 +1,20 @@
+# Maven
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Other IDE / editor state
+.vscode/
+*.swp
+
+# Compiler / build output
+out/
+build/
+
+# OS metadata
+.DS_Store
+Thumbs.db
