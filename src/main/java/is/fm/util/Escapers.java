@@ -1,8 +1,11 @@
 package is.fm.util;
 
-public class Escapers {
+public final class Escapers {
 
     private static final EscaperURLPath urlPathEscaper = new EscaperURLPath();
+
+    private Escapers() {
+    }
 
     public static Escaper nullEscaper() {
         return Escaper.NULL;

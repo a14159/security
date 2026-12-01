@@ -1,6 +1,9 @@
 package is.fm.util;
 
-public class EscaperURLPath implements Escaper {
+import javax.annotation.concurrent.Immutable;
+
+@Immutable
+public final class EscaperURLPath implements Escaper {
 
     public static final String SPECIAL_CHARS = " %$&+,/:;=?@<>#%";
 
@@ -23,9 +26,7 @@ public class EscaperURLPath implements Escaper {
     }
 
     private static void appendUtf8(StringBuilder resultStr, int codePoint) {
-        if (codePoint < 0x80) {
-            appendUtf8Byte(resultStr, codePoint);
-        } else if (codePoint < 0x800) {
+        if (codePoint < 0x800) {
             appendUtf8Byte(resultStr, 0xC0 | (codePoint >> 6));
             appendUtf8Byte(resultStr, 0x80 | (codePoint & 0x3F));
         } else if (codePoint < 0x10000) {
@@ -43,12 +44,11 @@ public class EscaperURLPath implements Escaper {
     @Override
     public String escape(String input) {
 //        return URLEncoder.encode(arg, StandardCharsets.UTF_8); // this encored uses "+" for spaces
-        final String[] encodeTableCopy = encodeTable;
         final int inputLength = input.length();
         int firstEscapeIndex = 0;
         while (firstEscapeIndex < inputLength) {
             char ch = input.charAt(firstEscapeIndex);
-            if (ch >= 128 || encodeTableCopy[ch] != null) {
+            if (ch >= 128 || encodeTable[ch] != null) {
                 break;
             }
             firstEscapeIndex++;
@@ -70,7 +70,7 @@ public class EscaperURLPath implements Escaper {
                     appendUtf8(resultStr, ch);
                 }
             } else {
-                String encodedCh = encodeTableCopy[ch];
+                String encodedCh = encodeTable[ch];
                 if (encodedCh != null) {
                     resultStr.append(encodedCh);
                 } else {

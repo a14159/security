@@ -4,8 +4,8 @@ package is.fm.util;
 public final class BaseEncoding {
 
     private static final Encoder BASE16 = new Base16(false);
-    private static final Encoder BASE32 = new Base32(false, true);
-    private static final Encoder BASE32_HEX = new Base32Hex(false, true);
+    private static final Encoder BASE32 = Base32.UPPER_PADDED;
+    private static final Encoder BASE32_HEX = Base32Hex.UPPER_PADDED;
     private static final Encoder BASE64 = new Base64(false, true);
     private static final Encoder BASE64_URL = new Base64(true, true);
 
