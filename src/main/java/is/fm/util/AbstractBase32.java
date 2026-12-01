@@ -54,21 +54,21 @@ sealed abstract class AbstractBase32 implements Encoder permits Base32, Base32He
     }
 
     @Override
-    public final String encode(byte[] data) {
-        int dataLength = data.length;
-        if (dataLength == 0) {
+    public final String encode(byte[] bytes) {
+        int bytesLength = bytes.length;
+        if (bytesLength == 0) {
             return "";
         }
         final byte[] alphabet = this.alphabet;
-        int fullGroups = dataLength / 5;
-        int rem = dataLength % 5;
+        int fullGroups = bytesLength / 5;
+        int rem = bytesLength % 5;
         int outLen = padding
                 ? (fullGroups + (rem == 0 ? 0 : 1)) * 8
                 : fullGroups * 8 + (rem * 8 + 4) / 5;
         byte[] out = new byte[outLen];
         int pos = 0;
         int buffer = 0, bitsLeft = 0;
-        for (byte b : data) {
+        for (byte b : bytes) {
             buffer = (buffer << 8) | (b & 0xFF);
             bitsLeft += 8;
             while (bitsLeft >= 5) {

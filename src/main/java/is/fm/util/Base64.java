@@ -48,15 +48,15 @@ public final class Base64 implements Encoder {
     }
 
     @Override
-    public String encode(byte[] base64) {
-        return delegateEncoder.encodeToString(base64);
+    public String encode(byte[] bytes) {
+        return delegateEncoder.encodeToString(bytes);
     }
 
     @Override
-    public byte[] decode(String base64) {
-        if (!padding && base64.indexOf('=') >= 0) {
+    public byte[] decode(String encoded) {
+        if (!padding && encoded.indexOf('=') >= 0) {
             throw new IllegalArgumentException("Base64 padding is not enabled for this encoding.");
         }
-        return delegateDecoder.decode(base64);
+        return delegateDecoder.decode(encoded);
     }
 }

@@ -30,8 +30,8 @@ public final class Base16 implements Encoder {
     }
 
     @Override
-    public byte[] decode(String base16) {
-        return hexFormat.parseHex(base16);
+    public byte[] decode(String encoded) {
+        return hexFormat.parseHex(encoded);
     }
 
     @Override

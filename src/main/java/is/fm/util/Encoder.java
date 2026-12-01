@@ -6,7 +6,7 @@ public interface Encoder {
 
     Encoder omitPadding();
 
-    byte[] decode(String s);
+    byte[] decode(String encoded);
 
     String encode(byte[] bytes);
 }
