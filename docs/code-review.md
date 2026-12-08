@@ -8,16 +8,6 @@ This report documents the remaining potential bugs, performance issues, simplifi
 
 ### High Severity
 
-#### 1.1 Embedded `'='`, invalid lengths, unpadded input handling, and non-zero pad bits in `AbstractBase32.decode`
-- **Location:** `src/main/java/is/fm/util/AbstractBase32.java` (lines 88–115)
-- **Details:**
-  - Counts only *trailing* `'='` for `paddingCount`, then `break`s on the *first* `'='` encountered.
-  - Example: `decode("MY=INVALID!!!")` computes `paddingCount = 0`, allocates `byte[8]`, decodes `'f'`, stops at `'='`, ignores `"INVALID!!!"`, and returns `['f', 0, 0, 0, 0, 0, 0, 0]`. `decode("=MY=====")` returns `[0]`.
-  - Invalid Base32 unpadded lengths (`unpaddedLen % 8` in `{1, 3, 6}`, e.g. `decode("A")`) silently return truncated bytes instead of throwing `IllegalArgumentException`.
-  - Invalid padding counts (e.g. `"MY="` or `"MY======="`) and non-zero trailing pad bits (e.g. `"MZ======"`, violating RFC 4648 §3.5) are silently accepted.
-  - Cross-encoder inconsistency: on `omitPadding().decode(padded)`, `Base32` and `Base32Hex` silently strip trailing `'='`, whereas `Base64.decode` throws `IllegalArgumentException`.
-- **Recommendation:** Validate unpadded length (`% 8` must be in `{0, 2, 4, 5, 7}`), validate padding structure (when padded, total length must be a multiple of 8 and `'='` may only appear as trailing padding; standardize whether `!padding` rejects or strips `'='` consistently with `Base64`), and reject non-zero leftover bits.
-
 #### 1.2 Unsafe / invalid URL characters not escaped in `EscaperURLPath`
 - **Location:** `src/main/java/is/fm/util/EscaperURLPath.java` (lines 8–18)
 - **Details:** `SPECIAL_CHARS = " %$&+,/:;=?@<>#%"` uses a denylist (with `'%'` listed twice) that misses:
