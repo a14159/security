@@ -13,16 +13,6 @@ import javax.annotation.concurrent.Immutable;
 @Immutable
 public final class EscaperURLPath implements Escaper {
 
-    /**
-     * Printable ASCII characters that are escaped. Control characters ({@code 0x00}-{@code 0x1F},
-     * {@code 0x7F}) and all non-ASCII characters are escaped too.
-     *
-     * @deprecated no longer used to decide what is escaped: escaping is driven by an allowlist of
-     *     safe characters, see the class documentation.
-     */
-    @Deprecated
-    public static final String SPECIAL_CHARS = " \"#$%&+,/:;<=>?@[\\]^`{|}";
-
     private static final String SAFE_CHARS =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!'()*";
 

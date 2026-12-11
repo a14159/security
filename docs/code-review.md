@@ -9,7 +9,7 @@ This report documents the remaining potential bugs, performance issues, simplifi
 ### High Severity
 
 #### 1.3 Lone surrogates produce invalid UTF-8 in `EscaperURLPath.escape`
-- **Location:** `src/main/java/is/fm/util/EscaperURLPath.java` (lines 83–90)
+- **Location:** `src/main/java/is/fm/util/EscaperURLPath.java` (lines 73–80)
 - **Details:** An unpaired high or low surrogate (`0xD800`–`0xDFFF`) falls into `else { appendUtf8(resultStr, ch); }`, emitting an ill-formed 3-byte UTF-8 sequence (`%ED%A0%80`..`%ED%BF%BF`, forbidden by RFC 3629).
 - **Recommendation:** Detect `Character.isSurrogate(ch)` in the `else` branch and either throw `IllegalArgumentException` or encode U+FFFD (`%EF%BF%BD`).
 
@@ -31,7 +31,7 @@ This report documents the remaining potential bugs, performance issues, simplifi
 
 #### 1.6 Potential integer overflow in buffer sizing
 - **Locations:**
-  - `src/main/java/is/fm/util/EscaperURLPath.java` (line 79): `3 * inputLength / 2` overflows for `inputLength > Integer.MAX_VALUE / 3` and gives capacity `1` when `inputLength == 1` (forcing immediate reallocation on `%XX`).
+  - `src/main/java/is/fm/util/EscaperURLPath.java` (line 69): `3 * inputLength / 2` overflows for `inputLength > Integer.MAX_VALUE / 3` and gives capacity `1` when `inputLength == 1` (forcing immediate reallocation on `%XX`).
   - `src/main/java/is/fm/util/AbstractBase32.java` (lines 63–67): `(fullGroups + 1) * 8` and `fullGroups * 8 + (rem * 8 + 4) / 5` overflow `int` for `bytes.length > (Integer.MAX_VALUE / 8) * 5`.
 - **Recommendation:** Use overflow-safe sizing (e.g. `inputLength + (inputLength >> 1) + 2` for `EscaperURLPath`; compute output length in `long` with bounds check for `AbstractBase32`).
 
