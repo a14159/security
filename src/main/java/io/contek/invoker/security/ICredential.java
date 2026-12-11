@@ -1,9 +1,10 @@
 package io.contek.invoker.security;
 
 import javax.annotation.concurrent.Immutable;
+import javax.annotation.concurrent.ThreadSafe;
 import java.util.Map;
 
-@Immutable
+@ThreadSafe
 public interface ICredential {
 
   static Anonymous anonymous() {

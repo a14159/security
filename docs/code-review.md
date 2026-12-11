@@ -48,11 +48,8 @@ This report documents the remaining potential bugs, performance issues, simplifi
 - **Details:** `BaseCredentialFactory` is `abstract` with no abstract methods, a `final create(ApiKey)` method, and no getters; subclasses can only hardcode `super(algorithm, encoding)`. Unless downstream exchange connectors subclass it directly, it can be merged into `SimpleCredentialFactory`.
 - Add missing `@Override` annotation on `BaseCredentialFactory.create`.
 
-#### 3.2 Annotation, POM, and packaging hygiene
-- `src/main/java/io/contek/invoker/security/ICredential.java` is annotated `@Immutable` while `SimpleCredential` is `@ThreadSafe`; align the concurrency contract.
-- Add `@ThreadSafe` / `@Immutable` annotations to `Encoder` and `Escaper` (since `SimpleCredential` depends on `Encoder` being thread-safe).
-- `pom.xml` (lines 12–14): `<maven.compiler.source>` and `<maven.compiler.target>` are redundant when `<maven.compiler.release>25</maven.compiler.release>` is set.
-- Both `invoker-security` and `commons` define classes under `is.fm.util` (split package — only relevant if JPMS modules are adopted later).
+#### 3.2 Split package `is.fm.util`
+- Both `invoker-security` and `commons` (`MetricsRecorder` only) define classes under `is.fm.util`. This is a split package, which only matters if JPMS modules are adopted later; neither has a `module-info.java` today. Moving `commons`' `MetricsRecorder` to another package would remove the split.
 
 #### 3.3 `base64Url()` defaults to padded output, contrary to the common JWT/JWS convention
 - **Location:** `src/main/java/is/fm/util/BaseEncoding.java` (line 10)

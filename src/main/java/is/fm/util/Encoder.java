@@ -1,5 +1,8 @@
 package is.fm.util;
 
+import javax.annotation.concurrent.ThreadSafe;
+
+@ThreadSafe
 public interface Encoder {
 
     Encoder lowerCase();
