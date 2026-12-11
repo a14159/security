@@ -50,6 +50,16 @@ public final class EscaperURLPath implements Escaper {
         }
     }
 
+    // Kept out of escape() so the exception path does not add to its bytecode size.
+    private static IllegalArgumentException unpairedSurrogate(char ch, int index) {
+        return new IllegalArgumentException(
+                String.format("Unpaired surrogate U+%04X at index %d", (int) ch, index));
+    }
+
+    /**
+     * @throws IllegalArgumentException if {@code input} contains an unpaired surrogate, which has
+     *     no UTF-8 encoding
+     */
     @Override
     public String escape(String input) {
 //        return URLEncoder.encode(arg, StandardCharsets.UTF_8); // this encored uses "+" for spaces
@@ -71,13 +81,18 @@ public final class EscaperURLPath implements Escaper {
         for (int i = firstEscapeIndex; i < inputLength; i++) {
             char ch = input.charAt(i);
             if (ch >= 128) {
-                if (Character.isHighSurrogate(ch) && i + 1 < inputLength
-                        && Character.isLowSurrogate(input.charAt(i + 1))) {
-                    appendUtf8(resultStr, Character.toCodePoint(ch, input.charAt(i + 1)));
-                    i++;
-                } else {
-                    appendUtf8(resultStr, ch);
+                if (Character.isSurrogate(ch)) {
+                    if (Character.isHighSurrogate(ch) && i + 1 < inputLength) {
+                        char low = input.charAt(i + 1);
+                        if (Character.isLowSurrogate(low)) {
+                            appendUtf8(resultStr, Character.toCodePoint(ch, low));
+                            i++;
+                            continue;
+                        }
+                    }
+                    throw unpairedSurrogate(ch, i);
                 }
+                appendUtf8(resultStr, ch);
             } else {
                 String encodedCh = encodeTable[ch];
                 if (encodedCh != null) {
