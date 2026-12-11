@@ -8,15 +8,8 @@ This report documents the remaining potential bugs, performance issues, simplifi
 
 ### High Severity
 
-#### 1.2 Unsafe / invalid URL characters not escaped in `EscaperURLPath`
-- **Location:** `src/main/java/is/fm/util/EscaperURLPath.java` (lines 8–18)
-- **Details:** `SPECIAL_CHARS = " %$&+,/:;=?@<>#%"` uses a denylist (with `'%'` listed twice) that misses:
-  - Control characters `0x00`–`0x1F` and `0x7F` (`\r`, `\n`, `\t`, `\0`, etc.), which can create invalid URIs or allow CRLF injection.
-  - Illegal URI ASCII characters: `"`, `\`, `[`, `]`, `{`, `}`, `|`, `^`, `` ` `` — e.g. JSON/array values like `["BTCUSDT"]` pass through unescaped and fail `URI.create(...)`.
-- **Recommendation:** Switch from a denylist to an allowlist (RFC 3986 `unreserved`: `A-Z`, `a-z`, `0-9`, `-`, `.`, `_`, `~`, or RFC 3986 `pchar` if matching Guava's `urlPathSegmentEscaper`). Verify downstream exchange signature expectations before changing characters like `! ' ( ) *`.
-
 #### 1.3 Lone surrogates produce invalid UTF-8 in `EscaperURLPath.escape`
-- **Location:** `src/main/java/is/fm/util/EscaperURLPath.java` (lines 64–71)
+- **Location:** `src/main/java/is/fm/util/EscaperURLPath.java` (lines 83–90)
 - **Details:** An unpaired high or low surrogate (`0xD800`–`0xDFFF`) falls into `else { appendUtf8(resultStr, ch); }`, emitting an ill-formed 3-byte UTF-8 sequence (`%ED%A0%80`..`%ED%BF%BF`, forbidden by RFC 3629).
 - **Recommendation:** Detect `Character.isSurrogate(ch)` in the `else` branch and either throw `IllegalArgumentException` or encode U+FFFD (`%EF%BF%BD`).
 
@@ -38,7 +31,7 @@ This report documents the remaining potential bugs, performance issues, simplifi
 
 #### 1.6 Potential integer overflow in buffer sizing
 - **Locations:**
-  - `src/main/java/is/fm/util/EscaperURLPath.java` (line 60): `3 * inputLength / 2` overflows for `inputLength > Integer.MAX_VALUE / 3` and gives capacity `1` when `inputLength == 1` (forcing immediate reallocation on `%XX`).
+  - `src/main/java/is/fm/util/EscaperURLPath.java` (line 79): `3 * inputLength / 2` overflows for `inputLength > Integer.MAX_VALUE / 3` and gives capacity `1` when `inputLength == 1` (forcing immediate reallocation on `%XX`).
   - `src/main/java/is/fm/util/AbstractBase32.java` (lines 63–67): `(fullGroups + 1) * 8` and `fullGroups * 8 + (rem * 8 + 4) / 5` overflow `int` for `bytes.length > (Integer.MAX_VALUE / 8) * 5`.
 - **Recommendation:** Use overflow-safe sizing (e.g. `inputLength + (inputLength >> 1) + 2` for `EscaperURLPath`; compute output length in `long` with bounds check for `AbstractBase32`).
 

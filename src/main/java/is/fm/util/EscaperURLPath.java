@@ -2,16 +2,35 @@ package is.fm.util;
 
 import javax.annotation.concurrent.Immutable;
 
+/**
+ * Percent-encodes a string as UTF-8, leaving only {@code A-Z a-z 0-9 - . _ ~ ! ' ( ) *} unescaped
+ * (the set JavaScript's {@code encodeURIComponent} leaves unescaped). Everything else, including
+ * control characters and characters illegal in a URI such as {@code " [ ] { } | \ ^ `}, is escaped.
+ *
+ * <p>The safe set is RFC 3986 {@code unreserved} plus the sub-delims {@code ! ' ( ) *}, which were
+ * never escaped here; escaping them would change signed query strings expected by servers.
+ */
 @Immutable
 public final class EscaperURLPath implements Escaper {
 
-    public static final String SPECIAL_CHARS = " %$&+,/:;=?@<>#%";
+    /**
+     * Printable ASCII characters that are escaped. Control characters ({@code 0x00}-{@code 0x1F},
+     * {@code 0x7F}) and all non-ASCII characters are escaped too.
+     *
+     * @deprecated no longer used to decide what is escaped: escaping is driven by an allowlist of
+     *     safe characters, see the class documentation.
+     */
+    @Deprecated
+    public static final String SPECIAL_CHARS = " \"#$%&+,/:;<=>?@[\\]^`{|}";
+
+    private static final String SAFE_CHARS =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!'()*";
 
     private static final String[] encodeTable = new String[128];
 
     static {
         for (char ch = 0; ch < 128; ch++) {
-            if (SPECIAL_CHARS.indexOf(ch) >= 0) {
+            if (SAFE_CHARS.indexOf(ch) < 0) {
                 encodeTable[ch] = "%" + toHex(ch / 16) + toHex(ch % 16);
             }
         }
